@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Who's on My Network? — Networking Module Test Harness</title>
+    <link rel="stylesheet" href="./network-test.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-inner">
+            <div>
+                <h1 class="brand-title">Who's on My Network? — Networking Module Harness</h1>
+                <p class="brand-subtitle">Independent Verification &amp; Interactive Demonstration for <code>network.js</code> (Member 3)</p>
+            </div>
+            <div class="header-badges">
+                <span id="module-status-pill" class="pill pill-warn">
+                    <span class="dot"></span>
+                    <span>Loading ES Module...</span>
+                </span>
+                <span class="pill pill-info">Mode: Simulated Private LAN (/24)</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- SECTION A: NETWORK OVERVIEW -->
+        <section class="card" aria-labelledby="overview-title">
+            <div class="card-header">
+                <h2 id="overview-title" class="card-title">A. Network Overview &amp; Live Telemetry</h2>
+                <span class="card-tag">NetworkModule.getNetworkInfo() &amp; getStats()</span>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Network</div>
+                    <div id="stat-network" class="stat-value accent">—</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Default Gateway</div>
+                    <div id="stat-gateway" class="stat-value">—</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Subnet Mask</div>
+                    <div id="stat-mask" class="stat-value">—</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Total Usable Hosts</div>
+                    <div id="stat-usable" class="stat-value">—</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Available IP Pool</div>
+                    <div id="stat-available" class="stat-value accent">—</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Connected Devices</div>
+                    <div id="stat-total" class="stat-value">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Online Devices</div>
+                    <div id="stat-online" class="stat-value online">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Offline Devices</div>
+                    <div id="stat-offline" class="stat-value offline">0</div>
+                </div>
+            </div>
+
+            <div class="utilization-bar-wrap">
+                <div class="utilization-meta">
+                    <span>Subnet Pool Utilization (<span id="stat-range">192.168.1.2 - 192.168.1.254</span>)</span>
+                    <span id="stat-utilization">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div id="utilization-fill" class="progress-fill"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTIONS B & C: IPv4 TESTER & MAC/OUI TESTER -->
+        <div class="grid-2">
+            <!-- SECTION B: IPv4 VALIDATION TESTER -->
+            <section class="card" aria-labelledby="ipv4-title">
+                <div class="card-header">
+                    <h2 id="ipv4-title" class="card-title">B. IPv4 Validation &amp; Subnet Tester</h2>
+                    <span class="card-tag">validateIPv4() / isIPAvailable()</span>
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="ipv4-input">IPv4 Address</label>
+                        <input id="ipv4-input" type="text" placeholder="e.g., 192.168.1.10" value="192.168.1.10">
+                    </div>
+                    <button id="ipv4-validate-btn" class="btn" type="button">Validate IP</button>
+                </div>
+
+                <div class="chip-row" aria-label="Quick IPv4 test examples">
+                    <button class="chip ip-chip" type="button" data-ip="192.168.1.10">192.168.1.10</button>
+                    <button class="chip ip-chip" type="button" data-ip="192.168.1.0">192.168.1.0</button>
+                    <button class="chip ip-chip" type="button" data-ip="192.168.1.1">192.168.1.1</button>
+                    <button class="chip ip-chip" type="button" data-ip="192.168.1.255">192.168.1.255</button>
+                    <button class="chip ip-chip" type="button" data-ip="192.168.2.10">192.168.2.10</button>
+                    <button class="chip ip-chip" type="button" data-ip="256.168.1.10">256.168.1.10</button>
+                    <button class="chip ip-chip" type="button" data-ip="192.168.1.abc">192.168.1.abc</button>
+                </div>
+
+                <div id="ipv4-result" class="result-box">
+                    Enter an IPv4 address or click a quick test example above.
+                </div>
+            </section>
+
+            <!-- SECTION C: MAC / OUI TESTER -->
+            <section class="card" aria-labelledby="mac-title">
+                <div class="card-header">
+                    <h2 id="mac-title" class="card-title">C. Live MAC &amp; OUI Vendor Tester</h2>
+                    <span class="card-tag">validateMAC() / lookupVendor()</span>
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="mac-input">MAC Address (Real-time OUI detection while typing)</label>
+                        <input id="mac-input" type="text" placeholder="e.g., A8:5B:78:12:34:56">
+                    </div>
+                </div>
+
+                <div class="chip-row" aria-label="Quick MAC vendor examples">
+                    <button class="chip mac-chip" type="button" data-mac="A8:5B:78:12:34:56">Apple</button>
+                    <button class="chip mac-chip" type="button" data-mac="34-23-ba-44-55-66">Samsung</button>
+                    <button class="chip mac-chip" type="button" data-mac="1803.7322.3344">Dell (Cisco)</button>
+                    <button class="chip mac-chip" type="button" data-mac="3cd92b778899">HP (Bare)</button>
+                    <button class="chip mac-chip" type="button" data-mac="B8:27:EB:11:22:33">Raspberry Pi</button>
+                    <button class="chip mac-chip" type="button" data-mac="02:AA:BB:CC:DD:EE">Randomized (LAA)</button>
+                    <button class="chip mac-chip" type="button" data-mac="FF:FF:FF:FF:FF:FF">Broadcast</button>
+                </div>
+
+                <div id="mac-result" class="result-box">
+                    Start typing a MAC address (at least 3 octets) to see live vendor detection.
+                </div>
+            </section>
+        </div>
+
+        <!-- SECTION D: ADD DEVICE VALIDATION SIMULATOR -->
+        <section class="card" aria-labelledby="enrich-title">
+            <div class="card-header">
+                <h2 id="enrich-title" class="card-title">D. Add Device Validation &amp; Enrichment Simulator</h2>
+                <span class="card-tag">NetworkModule.validateAndEnrich(device, existingDevices)</span>
+            </div>
+
+            <form id="device-form" novalidate>
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label for="dev-name">Device Name</label>
+                        <input id="dev-name" type="text" placeholder="e.g., Lab Workstation" value="Lab Workstation">
+                    </div>
+                    <div class="field">
+                        <label for="dev-type">Device Type</label>
+                        <select id="dev-type">
+                            <option value="Laptop">Laptop</option>
+                            <option value="Desktop">Desktop</option>
+                            <option value="Smartphone">Smartphone</option>
+                            <option value="Printer">Printer</option>
+                            <option value="Smart TV">Smart TV</option>
+                            <option value="IoT">IoT</option>
+                            <option value="Camera">Camera</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="dev-ip">IPv4 Address (192.168.1.2 – .254)</label>
+                        <input id="dev-ip" type="text" placeholder="192.168.1.42" value="192.168.1.42">
+                    </div>
+                    <div class="field">
+                        <label for="dev-mac">
+                            MAC Address — Live Vendor:
+                            <strong id="dev-live-vendor">Waiting for input...</strong>
+                        </label>
+                        <input id="dev-mac" type="text" placeholder="A8:5B:78:99:88:77" value="A8:5B:78:99:88:77">
+                    </div>
+                </div>
+
+                <div class="form-row" style="margin-top: 0.9rem;">
+                    <button id="dev-submit-btn" class="btn" type="submit">Validate &amp; Add to Demo Collection</button>
+                    <button id="dev-conflict-btn" class="btn btn-secondary" type="button">Fill Conflict Example</button>
+                </div>
+            </form>
+
+            <div id="enrich-result" class="result-box">
+                Submit the form to test full validation, conflict checks, and metadata enrichment.
+            </div>
+            <pre id="enrich-json" class="terminal" hidden></pre>
+        </section>
+
+        <!-- SECTION E: SIMULATED LAN SCANNER -->
+        <section class="card" aria-labelledby="scan-title">
+            <div class="card-header">
+                <h2 id="scan-title" class="card-title">E. Simulated LAN Discovery (ARP Scan Simulator)</h2>
+                <span class="card-tag">NetworkModule.scanLAN(options)</span>
+            </div>
+
+            <div class="form-row">
+                <button id="scan-btn" class="btn" type="button">Scan Network (Simulated ARP)</button>
+                <label class="checkbox-label">
+                    <input id="scan-include-offline" type="checkbox" checked>
+                    Include Offline Devices
+                </label>
+                <span id="scan-status" class="pill">Ready</span>
+            </div>
+
+            <div class="utilization-bar-wrap">
+                <div class="utilization-meta">
+                    <span id="scan-progress-label">Idle — browser-only educational ARP simulator</span>
+                    <span id="scan-progress-pct">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div id="scan-progress-fill" class="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Device Name</th>
+                            <th>Type</th>
+                            <th>IPv4 Address</th>
+                            <th>MAC Address</th>
+                            <th>Manufacturer (OUI)</th>
+                            <th>Allocation</th>
+                            <th>Status</th>
+                            <th>Latency</th>
+                        </tr>
+                    </thead>
+                    <tbody id="devices-tbody">
+                        <tr>
+                            <td colspan="8" style="text-align: center; color: var(--text-muted);">
+                                No devices in demo collection yet. Click "Scan Network" or add a device above.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTIONS F & G: PING SIMULATOR & SUBNET CALCULATOR -->
+        <div class="grid-2">
+            <!-- SECTION F: PING SIMULATOR -->
+            <section class="card" aria-labelledby="ping-title">
+                <div class="card-header">
+                    <h2 id="ping-title" class="card-title">F. Simulated ICMP Ping Tool</h2>
+                    <span class="card-tag">NetworkModule.pingDevice(ip, options)</span>
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="ping-ip">Target IPv4</label>
+                        <input id="ping-ip" type="text" value="192.168.1.10" placeholder="192.168.1.10">
+                    </div>
+                    <div class="field" style="max-width: 120px;">
+                        <label for="ping-count">Packets</label>
+                        <input id="ping-count" type="number" min="1" max="20" value="4">
+                    </div>
+                    <button id="ping-btn" class="btn" type="button">Ping</button>
+                </div>
+
+                <div class="chip-row">
+                    <button class="chip ping-chip" type="button" data-ip="192.168.1.1">Gateway (.1)</button>
+                    <button class="chip ping-chip" type="button" data-ip="192.168.1.10">Online (.10)</button>
+                    <button class="chip ping-chip" type="button" data-ip="192.168.1.25">Offline (.25)</button>
+                    <button class="chip ping-chip" type="button" data-ip="192.168.1.99">Unassigned (.99)</button>
+                </div>
+
+                <pre id="ping-terminal" class="terminal">Ready. Click "Ping" to run a simulated ICMP echo test.</pre>
+            </section>
+
+            <!-- SECTION G: SUBNET CALCULATOR -->
+            <section class="card" aria-labelledby="subnet-title">
+                <div class="card-header">
+                    <h2 id="subnet-title" class="card-title">G. CIDR Subnet Calculator</h2>
+                    <span class="card-tag">NetworkModule.calculateSubnet(ip, prefix)</span>
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="sub-ip">IPv4 Address</label>
+                        <input id="sub-ip" type="text" value="192.168.1.55" placeholder="192.168.1.55">
+                    </div>
+                    <div class="field" style="max-width: 120px;">
+                        <label for="sub-prefix">Prefix (/0–/32)</label>
+                        <input id="sub-prefix" type="number" min="0" max="32" value="24">
+                    </div>
+                    <button id="sub-calc-btn" class="btn" type="button">Calculate</button>
+                </div>
+
+                <div id="subnet-result" class="result-box">
+                    Enter an IPv4 address and CIDR prefix length to calculate subnet boundaries.
+                </div>
+            </section>
+        </div>
+
+        <!-- SECTION H: DEVELOPER DIAGNOSTICS & AUTOMATED TEST SUITE -->
+        <section class="card" aria-labelledby="diag-title">
+            <div class="card-header">
+                <h2 id="diag-title" class="card-title">H. Developer Diagnostics &amp; Automated Test Suite</h2>
+                <span class="card-tag">network-tests.js</span>
+            </div>
+
+            <div class="form-row">
+                <button id="run-tests-btn" class="btn" type="button">Run Automated Test Suite</button>
+                <button id="clear-output-btn" class="btn btn-secondary" type="button">Clear Outputs</button>
+                <button id="reset-demo-btn" class="btn btn-danger" type="button">Reset Demo Data</button>
+                <span id="error-count-pill" class="pill pill-online">Runtime Errors: 0</span>
+            </div>
+
+            <pre id="test-summary" class="terminal">Running automated tests...</pre>
+            <div id="test-results-list" class="test-list" aria-label="Individual test results"></div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { NetworkModule } from "./network.js";
+        import { runNetworkTestSuite } from "./network-tests.js";
+
+        // Isolated in-memory device collection for the test harness only
+        let demoDevices = [];
+        let runtimeErrorCount = 0;
+
+        // Track unhandled runtime errors truthfully (never suppress)
+        window.addEventListener("error", () => {
+            runtimeErrorCount += 1;
+            updateRuntimeErrorPill();
+        });
+        window.addEventListener("unhandledrejection", () => {
+            runtimeErrorCount += 1;
+            updateRuntimeErrorPill();
+        });
+
+        function updateRuntimeErrorPill() {
+            const pill = document.getElementById("error-count-pill");
+            pill.textContent = `Runtime Errors: ${runtimeErrorCount}`;
+            pill.className = runtimeErrorCount === 0 ? "pill pill-online" : "pill pill-offline";
+        }
+
+        // Helper to safely render key-value pairs using textContent
+        function renderKeyValueBox(container, statusClass, heading, pairs) {
+            container.className = `result-box ${statusClass}`.trim();
+            container.textContent = "";
+
+            const titleEl = document.createElement("strong");
+            titleEl.textContent = heading;
+            container.appendChild(titleEl);
+
+            if (pairs.length > 0) {
+                const grid = document.createElement("div");
+                grid.className = "kv-grid";
+                for (const [k, v] of pairs) {
+                    const item = document.createElement("div");
+                    item.className = "kv-item";
+
+                    const keySpan = document.createElement("span");
+                    keySpan.className = "kv-key";
+                    keySpan.textContent = k;
+
+                    const valSpan = document.createElement("span");
+                    valSpan.className = "kv-val";
+                    valSpan.textContent = String(v);
+
+                    item.appendChild(keySpan);
+                    item.appendChild(valSpan);
+                    grid.appendChild(item);
+                }
+                container.appendChild(grid);
+            }
+        }
+
+        // --------------------------------------------------------------------
+        // A. NETWORK OVERVIEW & LIVE TELEMETRY
+        // --------------------------------------------------------------------
+        function refreshOverview() {
+            const info = NetworkModule.getNetworkInfo();
+            const stats = NetworkModule.getStats(demoDevices);
+
+            document.getElementById("stat-network").textContent = info.networkCidr;
+            document.getElementById("stat-gateway").textContent = stats.gateway;
+            document.getElementById("stat-mask").textContent = stats.subnetMask;
+            document.getElementById("stat-usable").textContent = String(stats.totalUsableHosts);
+            document.getElementById("stat-available").textContent = String(stats.availableIPs);
+            document.getElementById("stat-total").textContent = String(stats.totalDevices);
+            document.getElementById("stat-online").textContent = String(stats.onlineDevices);
+            document.getElementById("stat-offline").textContent = String(stats.offlineDevices);
+            document.getElementById("stat-range").textContent = stats.networkRange;
+            document.getElementById("stat-utilization").textContent = `${stats.utilizationPercentage}%`;
+            document.getElementById("utilization-fill").style.width = `${Math.min(100, stats.utilizationPercentage)}%`;
+        }
+
+        function renderDevicesTable() {
+            const tbody = document.getElementById("devices-tbody");
+            tbody.textContent = "";
+
+            if (demoDevices.length === 0) {
+                const tr = document.createElement("tr");
+                const td = document.createElement("td");
+                td.colSpan = 8;
+                td.style.textAlign = "center";
+                td.style.color = "var(--text-muted)";
+                td.textContent = "No devices in demo collection yet. Click \"Scan Network\" or add a device above.";
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+                return;
+            }
+
+            for (const dev of demoDevices) {
+                const tr = document.createElement("tr");
+
+                const cells = [
+                    { text: dev.name, mono: false },
+                    { text: dev.type, mono: false },
+                    { text: dev.ip, mono: true },
+                    { text: dev.mac, mono: true },
+                    { text: dev.vendor, mono: false },
+                    { text: dev.allocationMethod, mono: false },
+                    { text: dev.connectionStatus, mono: false, isStatus: true },
+                    { text: dev.latency === null ? "—" : `${dev.latency} ms`, mono: true }
+                ];
+
+                for (const c of cells) {
+                    const td = document.createElement("td");
+                    if (c.mono) td.className = "mono";
+                    if (c.isStatus) {
+                        const badge = document.createElement("span");
+                        badge.className =
+                            c.text === "Online" ? "pill pill-online" : "pill pill-offline";
+                        badge.textContent = c.text;
+                        td.appendChild(badge);
+                    } else {
+                        td.textContent = c.text;
+                    }
+                    tr.appendChild(td);
+                }
+
+                tbody.appendChild(tr);
+            }
+        }
+
+        // --------------------------------------------------------------------
+        // B. IPv4 VALIDATION TESTER
+        // --------------------------------------------------------------------
+        function runIPv4Test() {
+            const ip = document.getElementById("ipv4-input").value;
+            const formatRes = NetworkModule.validateIPv4(ip);
+            const availRes = NetworkModule.isIPAvailable(ip, demoDevices);
+            const box = document.getElementById("ipv4-result");
+
+            const isReserved = [
+                "RESERVED_NETWORK_ID",
+                "RESERVED_GATEWAY",
+                "RESERVED_BROADCAST"
+            ].includes(availRes.code);
+            const inSubnet = formatRes.valid && availRes.code !== "OUT_OF_SUBNET";
+
+            const statusClass = availRes.available ? "valid" : "invalid";
+            const heading = availRes.available
+                ? `Valid & Assignable Host IP: ${availRes.ip}`
+                : availRes.message;
+
+            renderKeyValueBox(box, statusClass, heading, [
+                ["IPv4 Format", formatRes.valid ? "Valid" : `Invalid (${formatRes.code})`],
+                ["Subnet (192.168.1.0/24)", inSubnet ? "Inside LAN" : "Outside LAN / Invalid"],
+                ["Reserved Address", isReserved ? `Yes (${availRes.code})` : "No"],
+                ["Pool Availability", availRes.available ? "Available" : `Unavailable (${availRes.code})`]
+            ]);
+        }
+
+        document.getElementById("ipv4-validate-btn").addEventListener("click", runIPv4Test);
+        document.querySelectorAll(".ip-chip").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.getElementById("ipv4-input").value = btn.dataset.ip;
+                runIPv4Test();
+            });
+        });
+
+        // --------------------------------------------------------------------
+        // C. LIVE MAC / OUI TESTER
+        // --------------------------------------------------------------------
+        function runLiveMacTest(macValue) {
+            const box = document.getElementById("mac-result");
+            if (!macValue || macValue.trim().length === 0) {
+                box.className = "result-box";
+                box.textContent = "Start typing a MAC address (at least 3 octets) to see live vendor detection.";
+                return;
+            }
+
+            const macRes = NetworkModule.validateMAC(macValue);
+            const ouiRes = NetworkModule.lookupVendor(macValue);
+
+            let statusClass = "invalid";
+            if (macRes.valid && ouiRes.isLocallyAdministered) {
+                statusClass = "warning";
+            } else if (macRes.valid) {
+                statusClass = "valid";
+            } else if (ouiRes.found) {
+                statusClass = "warning";
+            }
+
+            const heading = macRes.valid
+                ? ouiRes.isLocallyAdministered
+                    ? "Valid MAC — Locally Administered / Randomized Address Warning"
+                    : `Valid MAC — ${ouiRes.vendor}`
+                : ouiRes.found
+                  ? `Partial MAC Detected — ${ouiRes.vendor} (continue typing to complete 48-bit MAC)`
+                  : macRes.message;
+
+            renderKeyValueBox(box, statusClass, heading, [
+                ["Validation Status", macRes.valid ? "Valid 48-bit Unicast" : `Invalid (${macRes.code})`],
+                ["Normalized MAC", macRes.normalized || "—"],
+                ["OUI Prefix", ouiRes.oui || "—"],
+                ["Manufacturer", ouiRes.vendor],
+                ["Locally Administered", ouiRes.isLocallyAdministered ? "Yes (Randomized)" : "No"]
+            ]);
+        }
+
+        const macInput = document.getElementById("mac-input");
+        macInput.addEventListener("input", (e) => runLiveMacTest(e.target.value));
+        document.querySelectorAll(".mac-chip").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                macInput.value = btn.dataset.mac;
+                runLiveMacTest(btn.dataset.mac);
+            });
+        });
+
+        // --------------------------------------------------------------------
+        // D. ADD DEVICE VALIDATION & ENRICHMENT SIMULATOR
+        // --------------------------------------------------------------------
+        function updateFormLiveVendor() {
+            const val = document.getElementById("dev-mac").value;
+            const res = NetworkModule.lookupVendor(val);
+            const label = document.getElementById("dev-live-vendor");
+            if (res.found) {
+                label.textContent = `${res.vendor} (${res.oui})`;
+            } else if (res.isLocallyAdministered) {
+                label.textContent = `Locally Administered / Randomized (${res.oui})`;
+            } else if (res.isPartial) {
+                label.textContent = "Enter at least 3 octets...";
+            } else {
+                label.textContent = res.vendor;
+            }
+        }
+
+        document.getElementById("dev-mac").addEventListener("input", updateFormLiveVendor);
+
+        document.getElementById("device-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const candidate = {
+                id: `demo-${Date.now()}`,
+                name: document.getElementById("dev-name").value,
+                type: document.getElementById("dev-type").value,
+                ip: document.getElementById("dev-ip").value,
+                mac: document.getElementById("dev-mac").value
+            };
+
+            const result = NetworkModule.validateAndEnrich(candidate, demoDevices);
+            const box = document.getElementById("enrich-result");
+            const jsonPre = document.getElementById("enrich-json");
+
+            if (!result.valid) {
+                const pairs = result.errors.map((err) => [
+                    `${err.field.toUpperCase()} (${err.code})`,
+                    err.message
+                ]);
+                renderKeyValueBox(box, "invalid", "Validation Failed — Device Not Added", pairs);
+                jsonPre.hidden = false;
+                jsonPre.textContent = JSON.stringify(result, null, 2);
+                return;
+            }
+
+            demoDevices.push(result.device);
+            refreshOverview();
+            renderDevicesTable();
+
+            const d = result.device;
+            const pairs = [
+                ["Vendor (OUI)", `${d.vendor} (${d.oui})`],
+                ["Allocation Method", d.allocationMethod],
+                ["Gateway / Mask", `${d.gateway} / ${d.subnetMask} (${d.cidr})`],
+                ["Simulated Status", `${d.connectionStatus} (${d.latency} ms — ${d.connectionQuality})`],
+                ["Normalized MAC", d.mac],
+                ["Warnings", result.warnings.length > 0 ? result.warnings.map((w) => w.code).join(", ") : "None"]
+            ];
+
+            renderKeyValueBox(
+                box,
+                result.warnings.length > 0 ? "warning" : "valid",
+                `Device "${d.name}" Validated, Enriched & Added`,
+                pairs
+            );
+            jsonPre.hidden = false;
+            jsonPre.textContent = JSON.stringify(d, null, 2);
+        });
+
+        document.getElementById("dev-conflict-btn").addEventListener("click", () => {
+            if (demoDevices.length > 0) {
+                document.getElementById("dev-name").value = "Conflicting Device";
+                document.getElementById("dev-ip").value = demoDevices[0].ip;
+                document.getElementById("dev-mac").value = demoDevices[0].mac.toLowerCase();
+            } else {
+                document.getElementById("dev-name").value = "Reserved Gateway Test";
+                document.getElementById("dev-ip").value = "192.168.1.1";
+                document.getElementById("dev-mac").value = "FF:FF:FF:FF:FF:FF";
+            }
+            updateFormLiveVendor();
+        });
+
+        // --------------------------------------------------------------------
+        // E. SIMULATED LAN SCANNER
+        // --------------------------------------------------------------------
+        document.getElementById("scan-btn").addEventListener("click", async () => {
+            const btn = document.getElementById("scan-btn");
+            const statusPill = document.getElementById("scan-status");
+            const progressLabel = document.getElementById("scan-progress-label");
+            const progressPct = document.getElementById("scan-progress-pct");
+            const progressFill = document.getElementById("scan-progress-fill");
+            const includeOffline = document.getElementById("scan-include-offline").checked;
+
+            btn.disabled = true;
+            statusPill.className = "pill pill-warn";
+            statusPill.textContent = "Scanning 192.168.1.0/24...";
+            progressFill.style.width = "0%";
+            progressPct.textContent = "0%";
+
+            const scanResult = await NetworkModule.scanLAN({
+                includeOffline,
+                simulatedDelay: true,
+                existingDevices: demoDevices,
+                onProgress: (p) => {
+                    progressFill.style.width = `${p.percentage}%`;
+                    progressPct.textContent = `${p.percentage}%`;
+                    progressLabel.textContent = p.latestDevice
+                        ? `Discovered ${p.latestDevice.name} (${p.latestDevice.ip})...`
+                        : `Checked ${p.processed}/${p.total} simulated hosts...`;
+                }
+            });
+
+            btn.disabled = false;
+
+            if (scanResult.success) {
+                demoDevices = [...demoDevices, ...scanResult.devices];
+                refreshOverview();
+                renderDevicesTable();
+
+                statusPill.className = "pill pill-online";
+                statusPill.textContent = `Completed: +${scanResult.discoveredCount} new (${scanResult.skippedDuplicates} already known)`;
+                progressLabel.textContent = `${scanResult.message} (${scanResult.duration} ms simulated, mode: ${scanResult.mode})`;
+            } else {
+                statusPill.className = "pill pill-offline";
+                statusPill.textContent = `Error: ${scanResult.error.message}`;
+            }
+        });
+
+        // --------------------------------------------------------------------
+        // F. SIMULATED ICMP PING TOOL
+        // --------------------------------------------------------------------
+        async function runPing() {
+            const ip = document.getElementById("ping-ip").value;
+            const count = Number(document.getElementById("ping-count").value);
+            const terminal = document.getElementById("ping-terminal");
+            const btn = document.getElementById("ping-btn");
+
+            btn.disabled = true;
+            terminal.textContent = `Pinging ${ip} with 32 bytes of data (SIMULATED_ICMP)...\n`;
+
+            const res = await NetworkModule.pingDevice(ip, {
+                count,
+                devices: demoDevices,
+                simulatedDelay: true
+            });
+
+            btn.disabled = false;
+
+            if (!res.success) {
+                terminal.textContent = `[ERROR ${res.error.code}] ${res.error.message}`;
+                return;
+            }
+
+            const lines = [
+                `Pinging ${res.ip} (${res.targetName}) with 32 bytes of data [${res.mode}]:`,
+                "",
+                ...res.logs,
+                "",
+                `Ping statistics for ${res.ip}:`,
+                `    Packets: Sent = ${res.transmitted}, Received = ${res.received}, Lost = ${res.lost} (${res.packetLoss}% loss)`
+            ];
+
+            if (res.received > 0) {
+                lines.push(
+                    "Approximate round trip times in milli-seconds (simulated):",
+                    `    Minimum = ${res.minLatency}ms, Maximum = ${res.maxLatency}ms, Average = ${res.averageLatency}ms`
+                );
+            }
+
+            terminal.textContent = lines.join("\n");
+        }
+
+        document.getElementById("ping-btn").addEventListener("click", runPing);
+        document.querySelectorAll(".ping-chip").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.getElementById("ping-ip").value = btn.dataset.ip;
+                runPing();
+            });
+        });
+
+        // --------------------------------------------------------------------
+        // G. SUBNET CALCULATOR
+        // --------------------------------------------------------------------
+        function runSubnetCalc() {
+            const ip = document.getElementById("sub-ip").value;
+            const prefix = Number(document.getElementById("sub-prefix").value);
+            const res = NetworkModule.calculateSubnet(ip, prefix);
+            const box = document.getElementById("subnet-result");
+
+            if (!res.success) {
+                renderKeyValueBox(box, "invalid", `Calculation Error (${res.error.code})`, [
+                    ["Details", res.error.message]
+                ]);
+                return;
+            }
+
+            renderKeyValueBox(
+                box,
+                "valid",
+                `Subnet ${res.networkAddress}${res.cidr} (${res.matchesApplicationLAN ? "Matches App LAN" : "General Educational Calculation"})`,
+                [
+                    ["Network Address", res.networkAddress],
+                    ["Broadcast Address", res.broadcastAddress],
+                    ["Subnet Mask", res.subnetMask],
+                    ["CIDR Notation", res.cidr],
+                    ["First Usable IP", res.firstUsableHost],
+                    ["Last Usable IP", res.lastUsableHost],
+                    ["Total Usable Hosts", res.totalUsableHosts.toLocaleString()],
+                    ["Total IP Addresses", res.totalAddresses.toLocaleString()]
+                ]
+            );
+        }
+
+        document.getElementById("sub-calc-btn").addEventListener("click", runSubnetCalc);
+
+        // --------------------------------------------------------------------
+        // H. AUTOMATED TEST SUITE & DIAGNOSTICS
+        // --------------------------------------------------------------------
+        async function executeAutomatedTests() {
+            const summaryPre = document.getElementById("test-summary");
+            const listEl = document.getElementById("test-results-list");
+            summaryPre.textContent = "Executing automated test suite...";
+            listEl.textContent = "";
+
+            const report = await runNetworkTestSuite();
+
+            summaryPre.textContent = [
+                "NETWORKING MODULE TEST RESULTS",
+                "",
+                `Total Tests: ${report.total}`,
+                `Passed:      ${report.passed}`,
+                `Failed:      ${report.failed}`,
+                `Pass Rate:   ${report.passPercentage}%`,
+                "",
+                `Status:      ${report.allPassed ? "ALL TESTS PASSED" : "FAILURES DETECTED"}`
+            ].join("\n");
+
+            for (const item of report.results) {
+                const row = document.createElement("div");
+                row.className = "test-row";
+
+                const left = document.createElement("div");
+                const cat = document.createElement("span");
+                cat.className = "test-cat";
+                cat.textContent = item.category;
+
+                const name = document.createElement("span");
+                name.textContent = item.name;
+
+                left.appendChild(cat);
+                left.appendChild(name);
+
+                if (!item.passed && item.error) {
+                    const err = document.createElement("span");
+                    err.className = "test-err";
+                    err.textContent = item.error;
+                    left.appendChild(err);
+                }
+
+                const right = document.createElement("span");
+                right.className = item.passed ? "test-status-pass" : "test-status-fail";
+                right.textContent = item.passed ? "PASS" : "FAIL";
+
+                row.appendChild(left);
+                row.appendChild(right);
+                listEl.appendChild(row);
+            }
+        }
+
+        document.getElementById("run-tests-btn").addEventListener("click", executeAutomatedTests);
+
+        document.getElementById("clear-output-btn").addEventListener("click", () => {
+            document.getElementById("ping-terminal").textContent = "Cleared.";
+            document.getElementById("enrich-json").hidden = true;
+            document.getElementById("enrich-json").textContent = "";
+            document.getElementById("ipv4-result").className = "result-box";
+            document.getElementById("ipv4-result").textContent = "Output cleared.";
+            document.getElementById("mac-result").className = "result-box";
+            document.getElementById("mac-result").textContent = "Output cleared.";
+        });
+
+        document.getElementById("reset-demo-btn").addEventListener("click", () => {
+            demoDevices = [];
+            refreshOverview();
+            renderDevicesTable();
+            document.getElementById("scan-status").className = "pill";
+            document.getElementById("scan-status").textContent = "Ready";
+            document.getElementById("scan-progress-fill").style.width = "0%";
+            document.getElementById("scan-progress-pct").textContent = "0%";
+            document.getElementById("scan-progress-label").textContent = "Demo device collection reset.";
+        });
+
+        // --------------------------------------------------------------------
+        // INITIALIZATION
+        // --------------------------------------------------------------------
+        const modulePill = document.getElementById("module-status-pill");
+        modulePill.className = "pill pill-online";
+        modulePill.textContent = "";
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        const label = document.createElement("span");
+        label.textContent = "NetworkModule Loaded (ES6)";
+        modulePill.appendChild(dot);
+        modulePill.appendChild(label);
+
+        refreshOverview();
+        renderDevicesTable();
+        updateFormLiveVendor();
+        runIPv4Test();
+        runSubnetCalc();
+        executeAutomatedTests();
+    </script>
+</body>
+</html>
