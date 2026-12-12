@@ -1,0 +1,21 @@
+{
+  "name": "who-is-on-my-network",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Core ES6+ networking engine, test harness, and documentation for Who's on My Network?",
+  "type": "module",
+  "main": "network.js",
+  "scripts": {
+    "test": "node network-tests.js"
+  },
+  "keywords": [
+    "networking",
+    "ipv4",
+    "subnetting",
+    "mac-address",
+    "oui",
+    "arp-simulator",
+    "icmp-ping"
+  ],
+  "license": "MIT"
+}
